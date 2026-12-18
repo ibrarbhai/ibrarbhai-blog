@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IBRAR BHAI Admin</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;padding:20px}
+.container{max-width:600px;margin:auto}
+input,textarea,button{width:100%;padding:13px;margin:10px 0;box-sizing:border-box;border-radius:8px;border:0}
+button{background:#16a34a;color:white;font-weight:bold}
+h1{color:#22c55e}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>IBRAR BHAI Admin Panel</h1>
+<h3>नई पोस्ट लिखें</h3>
+<input id="title" placeholder="पोस्ट का नाम">
+<textarea id="content" rows="7" placeholder="अपनी पोस्ट लिखें"></textarea>
+<button onclick="savePost()">पोस्ट डाउनलोड करें</button>
+<p id="message"></p>
+</div>
+<script>
+function savePost(){
+const title=document.getElementById('title').value.trim();
+const content=document.getElementById('content').value.trim();
+if(!title||!content){alert('शीर्षक और पोस्ट लिखें');return;}
+const data={title,content,date:new Date().toLocaleString('hi-IN')};
+const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='post.json';
+a.click();
+URL.revokeObjectURL(url);
+document.getElementById('message').innerText='पोस्ट की फाइल डाउनलोड हो गई!';
+}
+</script>
+</body>
+</html>
