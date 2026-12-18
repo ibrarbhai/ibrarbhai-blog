@@ -6,36 +6,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IBRAR BHAI Admin</title>
 <style>
-body{font-family:Arial;background:#101827;color:white;padding:20px}
+body{background:#101827;color:white;font-family:Arial;padding:20px}
 .container{max-width:600px;margin:auto}
-input,textarea,button{width:100%;padding:13px;margin:10px 0;box-sizing:border-box;border-radius:8px;border:0}
-button{background:#16a34a;color:white;font-weight:bold}
-h1{color:#22c55e}
+input,textarea,button{width:100%;padding:14px;margin:10px 0;box-sizing:border-box;border-radius:8px}
+button{background:#16a34a;color:white;border:0;font-size:17px}
+img{max-width:100%;margin-top:10px;border-radius:10px}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>IBRAR BHAI Admin Panel</h1>
-<h3>नई पोस्ट लिखें</h3>
 <input id="title" placeholder="पोस्ट का नाम">
-<textarea id="content" rows="7" placeholder="अपनी पोस्ट लिखें"></textarea><input type="file" id="photo" accept="image/*">
+<textarea id="content" rows="7" placeholder="अपनी पोस्ट लिखें"></textarea>
+<input type="file" id="photo" accept="image/*">
+<img id="preview" hidden>
 <button onclick="savePost()">पोस्ट डाउनलोड करें</button>
 <p id="message"></p>
 </div>
 <script>
+let photoData="";
+document.getElementById("photo").onchange=function(){
+const file=this.files[0];
+if(!file)return;
+if(file.size>2*1024*1024){
+alert("फोटो 2 MB से छोटी रखें");
+this.value="";
+return;
+}
+const reader=new FileReader();
+reader.onload=function(){
+photoData=reader.result;
+const preview=document.getElementById("preview");
+preview.src=photoData;
+preview.hidden=false;
+};
+reader.readAsDataURL(file);
+};
 function savePost(){
-const title=document.getElementById('title').value.trim();
-const content=document.getElementById('content').value.trim();
-if(!title||!content){alert('शीर्षक और पोस्ट लिखें');return;}
-const data={title,content,date:new Date().toLocaleString('hi-IN')};
-const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+const title=document.getElementById("title").value.trim();
+const content=document.getElementById("content").value.trim();
+if(!title||!content){alert("शीर्षक और पोस्ट लिखें");return;}
+const data={title,content,photo:photoData,date:new Date().toLocaleString("hi-IN")};
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
 const url=URL.createObjectURL(blob);
-const a=document.createElement('a');
+const a=document.createElement("a");
 a.href=url;
-a.download='post.json';
+a.download="post.json";
 a.click();
 URL.revokeObjectURL(url);
-document.getElementById('message').innerText='पोस्ट की फाइल डाउनलोड हो गई!';
+document.getElementById("message").innerText="पोस्ट और फोटो की फाइल डाउनलोड हो गई!";
 }
 </script>
 </body>
